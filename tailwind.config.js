@@ -45,6 +45,9 @@ export default {
         'blink': 'blink 1.6s steps(2, start) infinite',
         'beam-a': 'beam 17s ease-in-out infinite',
         'beam-b': 'beam 23s ease-in-out infinite',
+        'wall-l': 'marquee-l 80s linear infinite',
+        'wall-r': 'marquee-r 80s linear infinite',
+        kenburns: 'kenburns 9s ease-out both',
       },
       keyframes: {
         'marquee-l': {
@@ -70,6 +73,10 @@ export default {
         blink: {
           '0%,100%': { opacity: '1' },
           '50%': { opacity: '0.15' },
+        },
+        kenburns: {
+          '0%': { transform: 'scale(1.02)' },
+          '100%': { transform: 'scale(1.14)' },
         },
         beam: {
           '0%': { transform: 'translateX(-25vw) rotate(16deg)', opacity: '0' },

@@ -6,6 +6,7 @@ import Hero from './components/Hero'
 import Schedule from './components/Schedule'
 import Venues from './components/Venues'
 import PastNights from './components/PastNights'
+import Reels, { VibeWall } from './components/Reels'
 import { Ticker, Ledger, Process } from './components/Strip'
 import { Book, Footer } from './components/Book'
 import { Accordion } from './components/ui'
@@ -55,7 +56,9 @@ export default function App() {
 
       <main className="relative z-10">
         <Hero ready={!loading} />
+        <Reels />
         <Venues />
+        <VibeWall />
         <PastNights />
         <Schedule />
         <Book />

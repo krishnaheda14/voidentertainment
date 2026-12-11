@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { cx } from '../lib/utils'
@@ -261,5 +261,82 @@ export function StatusDot({ status }) {
       <span className={cx('h-1.5 w-1.5 rounded-full', s.c, status !== 'closed' && 'animate-blink')} />
       {s.t}
     </span>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Slideshow — crossfades through a venue's photos with a slow push-in on
+   whichever one is showing. Photos that are missing on disk are skipped;
+   if none load, it falls back to SmartImage's generated tile. With reduced
+   motion it holds on the first photo.
+   ------------------------------------------------------------------------- */
+export function Slideshow({
+  images = [],
+  alt = '',
+  caption = '',
+  interval = 4200,
+  className = '',
+  imgClass = '',
+  dots = true,
+  eager = false,
+  onChange,
+}) {
+  const reduce = useReducedMotion()
+  const [bad, setBad] = useState(() => new Set())
+  const [idx, setIdx] = useState(0)
+  const good = images.filter((src) => src && !bad.has(src))
+  const current = good.length ? idx % good.length : 0
+
+  useEffect(() => {
+    if (reduce || good.length < 2) return
+    const id = setInterval(() => setIdx((i) => i + 1), interval)
+    return () => clearInterval(id)
+  }, [reduce, good.length, interval])
+
+  useEffect(() => {
+    if (onChange && good.length) onChange(good[current], current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, good.length])
+
+  if (!good.length) {
+    return <SmartImage src="" alt={alt} caption={caption} className={className} />
+  }
+
+  return (
+    <div className={cx('relative overflow-hidden bg-void-200', className)}>
+      {good.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === current ? alt : ''}
+          aria-hidden={i === current ? undefined : true}
+          loading={eager && i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={() => setBad((prev) => new Set(prev).add(src))}
+          className={cx(
+            'absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ease-out',
+            i === current ? 'opacity-100' : 'opacity-0',
+            i === current && !reduce && 'animate-kenburns',
+            imgClass
+          )}
+        />
+      ))}
+      {dots && good.length > 1 && (
+        <div className="absolute bottom-3 right-3 z-10 flex gap-1.5">
+          {good.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              aria-label={`Show photo ${i + 1} of ${good.length}`}
+              onClick={() => setIdx(i)}
+              className={cx(
+                'h-1 transition-all duration-500',
+                i === current ? 'w-6 bg-flare' : 'w-2.5 bg-silver-hi/45 hover:bg-silver-hi'
+              )}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

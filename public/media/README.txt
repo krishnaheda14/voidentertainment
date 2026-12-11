@@ -1,12 +1,17 @@
 DROP YOUR PHOTOS AND VIDEOS HERE
 ================================
 
-venues/   -> one photo per venue. Exact filenames the site looks for:
-             mercii.jpg
-             baglami.jpg
-             onrique.jpg
-             bastian.jpg
-             Recommended: 1600x1200 or larger, JPG, under 400 KB each.
+venues/   -> photos per venue. The lead photo is <slug>.jpg (this is the
+             one the admin panel's upload replaces); extra slideshow photos
+             are <slug>-2.jpg, <slug>-3.jpg ... and are listed in the
+             venue's `images` array in src/data/site.js. Slugs:
+             mercii, belmarose, alta-stella, bar-bank, baglami, onrique,
+             bastian-beach, megumi, all-saints, linking-house
+             Recommended: 1600px wide, JPG, under 400 KB each.
+
+reels/    -> cover stills for the Instagram reels strip, named
+             <reel-code>.jpg (the code is the part after /reel/ in the
+             reel's link). The list lives in `reels` in src/data/site.js.
 
 gallery/  -> poster stills for the "Past nights" wall:
              nye-bastian.jpg

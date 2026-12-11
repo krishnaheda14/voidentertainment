@@ -205,6 +205,72 @@
   animation-play-state: paused;
 }
 
+/* Outlined ghost type — huge, hollow, sits behind a section */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(188, 195, 203, 0.09);
+}
+
+@keyframes neon-spin {
+  to { --neon-a: 360deg; }
+}
+
+/* Neon frame — a rotating orange-to-white edge light, used on the reel
+   player and (on hover) the reel cards */
+@property --neon-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.neon-frame,
+.reel-card {
+  isolation: isolate;
+}
+
+.neon-frame::after,
+.reel-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--neon-a),
+    transparent 0deg,
+    var(--flare) 70deg,
+    #fff 100deg,
+    var(--flare-hot) 130deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: neon-spin 5s linear infinite;
+}
+
+.reel-card::after {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.reel-card:hover::after,
+.reel-card:focus-visible::after {
+  opacity: 1;
+}
+
+.reel-card {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 500ms ease;
+}
+
+.reel-card:hover {
+  transform: translateY(-10px) rotate(0deg) scale(1.03);
+  box-shadow: 0 30px 80px -20px rgba(255, 90, 0, 0.55);
+  z-index: 2;
+}
+
 /* ==========================================================================
    REDUCED MOTION — everything ambient stops, nothing disappears
    ========================================================================== */

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, MapPin, MessageCircle } from 'lucide-react'
 import { brand, venues } from '../data/site'
@@ -12,7 +12,7 @@ import {
   waLink,
 } from '../lib/utils'
 import { useOverridableWeek } from '../lib/admin'
-import { VoidButton, StatusDot } from './ui'
+import { Slideshow, VoidButton, StatusDot } from './ui'
 
 /* ==========================================================================
    EMBERS — ambient canvas. Cheap, capped, and it stops dead on reduced motion.
@@ -215,6 +215,43 @@ export function TonightRail() {
 }
 
 /* ==========================================================================
+   HERO BACKDROP — the rooms themselves, full-bleed behind the wordmark,
+   crossfading one venue at a time. Heavily graded so the type always wins.
+   Reports which venue is showing so the hero can caption it.
+   ========================================================================== */
+const HERO_ORDER = ['alta-stella', 'bastian-beach', 'baglami', 'bar-bank', 'belmarose', 'onrique', 'megumi', 'mercii', 'all-saints']
+
+function HeroBackdrop({ onVenue }) {
+  const shots = useMemo(
+    () =>
+      HERO_ORDER.map((slug) => venues.find((v) => v.slug === slug))
+        .filter(Boolean)
+        .map((v) => ({ src: v.image, venue: v })),
+    []
+  )
+  const images = useMemo(() => shots.map((s) => s.src), [shots])
+
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <Slideshow
+        images={images}
+        interval={4800}
+        dots={false}
+        eager
+        className="h-full w-full !bg-void-000"
+        imgClass="saturate-[1.2] contrast-[1.05]"
+        onChange={(src) => onVenue?.(shots.find((s) => s.src === src)?.venue ?? null)}
+      />
+      {/* the grade: dark floor for the type, orange wash, vignette */}
+      <div className="absolute inset-0 bg-void-000/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-void-000 via-void-000/70 to-void-000/20" />
+      <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,rgba(255,90,0,.28),transparent_70%)] mix-blend-screen" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_40%,rgba(5,5,6,.85)_100%)]" />
+    </div>
+  )
+}
+
+/* ==========================================================================
    HERO
    ========================================================================== */
 export default function Hero({ ready }) {
@@ -228,10 +265,12 @@ export default function Hero({ ready }) {
   const fade = useTransform(scrollYProgress, [0, 0.85], [1, 0])
 
   const letters = 'VOID'.split('')
+  const [showing, setShowing] = useState(null)
 
   return (
     <section id="top" ref={ref} className="relative">
       <div className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-24">
+        <HeroBackdrop onVenue={setShowing} />
         <Embers />
 
         {/* club light beams — sweeping spotlights, desktop only */}
@@ -363,6 +402,30 @@ export default function Hero({ ready }) {
             </motion.div>
           </div>
         </motion.div>
+
+        {/* which room is on screen behind the wordmark */}
+        {showing && (
+          <motion.a
+            key={showing.slug}
+            href="#venues"
+            onClick={(e) => {
+              e.preventDefault()
+              scrollToId('venues')
+            }}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: ready ? 1 : 0, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="absolute right-5 top-24 z-10 flex items-center gap-3 border border-silver/15 bg-void-000/55 px-3 py-2 font-mono text-[9px] uppercase tracking-widest2 text-silver backdrop-blur transition-colors hover:border-flare sm:right-8 lg:right-12"
+          >
+            <span className="h-1.5 w-1.5 animate-blink rounded-full bg-flare" />
+            <span>
+              <span className="block text-silver-lo">On screen</span>
+              <span className="block text-silver-hi">
+                {showing.name} <span className="text-flare">· {showing.area}</span>
+              </span>
+            </span>
+          </motion.a>
+        )}
 
         {/* scroll cue */}
         <motion.button

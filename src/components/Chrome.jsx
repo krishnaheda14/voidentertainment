@@ -9,6 +9,7 @@ import { VoidButton } from './ui'
 const NAV = [
   { id: 'tonight', label: 'Tonight' },
   { id: 'week', label: 'The week' },
+  { id: 'reels', label: 'Reels' },
   { id: 'venues', label: 'Venues' },
   { id: 'nights', label: 'Past nights' },
   { id: 'book', label: 'Book' },

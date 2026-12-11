@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation } from 'lucide-react'
 import { venues } from '../data/site'
 import { cx, waBooking } from '../lib/utils'
-import { SectionHead, SmartImage, VoidButton } from './ui'
+import { SectionHead, Slideshow, VoidButton } from './ui'
 
 function DataRow({ k, v }) {
   return (
@@ -20,12 +20,12 @@ function VenueCard({ v, index }) {
     <article className="panel group relative flex h-[82vh] max-h-[640px] w-[88vw] shrink-0 flex-col overflow-hidden sm:w-[70vw] lg:h-[74vh] lg:w-[min(80vw,980px)] lg:flex-row">
       {/* image side */}
       <div className="relative h-[38%] overflow-hidden lg:h-full lg:w-[46%]">
-        <SmartImage
-          src={v.image}
+        <Slideshow
+          images={v.images?.length ? v.images : [v.image]}
           alt={`${v.name}, ${v.area}`}
           caption={v.name}
+          interval={3600 + (index % 3) * 500}
           className="h-full w-full"
-          imgClass="transition-transform duration-[1.4s] ease-out group-hover:scale-[1.07]"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void-000 via-void-000/25 to-transparent lg:bg-gradient-to-r" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_20%_100%,rgba(255,90,0,.22),transparent_60%)]" />
@@ -67,7 +67,7 @@ function VenueCard({ v, index }) {
 
           <dl className="mt-6 grid gap-x-8 sm:grid-cols-2">
             <DataRow k="Doors" v={`${v.door} – ${v.close}`} />
-            <DataRow k="Capacity" v={`~${v.capacity}`} />
+            {v.capacity && <DataRow k="Capacity" v={/^\d+$/.test(v.capacity) ? `~${v.capacity}` : v.capacity} />}
             <DataRow k="Floor" v={v.floor} />
             <DataRow k="Best night" v={v.best} />
             <div className="sm:col-span-2">
@@ -190,9 +190,9 @@ function VenueCarousel() {
       {/* floor progress */}
       <div className="mx-auto mt-8 w-[min(70vw,420px)]">
         <div className="mb-2 flex justify-between font-mono text-[9px] uppercase tracking-widest2 text-silver-lo">
-          <span className="hidden sm:inline">Bandra</span>
+          <span className="hidden sm:inline">{venues[0].name}</span>
           <span>Walk the floor</span>
-          <span className="hidden sm:inline">Juhu</span>
+          <span className="hidden sm:inline">{venues[venues.length - 1].name}</span>
         </div>
         <div className="h-px w-full bg-silver/15">
           <div
@@ -206,8 +206,8 @@ function VenueCarousel() {
 }
 
 /* ==========================================================================
-   VENUES — all six rooms, straight up, in the looping carousel. No
-   featured-two / expand-to-see-more split: with only six rooms the split
+   VENUES — every room, straight up, in the looping carousel. No
+   featured-two / expand-to-see-more split: with this few rooms the split
    just duplicated the same cards, so this shows everything directly.
    ========================================================================== */
 export default function Venues() {
