@@ -130,28 +130,6 @@ export const venues = [
     images: ['/media/venues/bar-bank.jpg', '/media/venues/bar-bank-2.jpg', '/media/venues/bar-bank-3.jpg'],
   },
   {
-    slug: 'baglami',
-    name: 'BAĞLAMI',
-    area: 'BKC · Bandra East',
-    pin: '400098',
-    coords: [19.0669, 72.866],
-    door: '19:00',
-    close: '01:30',
-    floor: 'INS Tower, G Block',
-    capacity: '400',
-    sound: 'Bollywood · Turkish · Open format',
-    dress: 'Party smart. Collars help after midnight.',
-    address:
-      'INS Tower, G Block, BKC 7, opposite NMACC, Bandra Kurla Complex, Bandra East, Mumbai 400098',
-    maps: 'https://www.google.com/maps/search/?api=1&query=Baglami+Mumbai+BKC&query_place_id=ChIJgynv30zJ5zsRQFUvz43Dn-Q',
-    blurb:
-      'Anatolian room opposite NMACC that runs a strict two-hour dining slot, then flips into the loudest Bollywood floor in BKC. Miss your slot and you lose the table — so let us hold it.',
-    best: 'Saturday',
-    tags: ['Slot system', 'Bolly floor', 'Corporate crowd'],
-    image: '/media/venues/baglami.jpg',
-    images: ['/media/venues/baglami.jpg', '/media/venues/baglami-2.jpg', '/media/venues/baglami-3.jpg'],
-  },
-  {
     slug: 'onrique',
     name: 'ONRIQUE',
     area: 'Santacruz West',
@@ -199,30 +177,6 @@ export const venues = [
       '/media/venues/bastian-beach-3.jpg',
       '/media/venues/bastian-beach-4.jpg',
     ],
-  },
-  {
-    // Press coverage (Free Press Journal, mid-day) places Megumi on the
-    // ninth level of a Santacruz West building, with a robata grill and
-    // sushi bar. The exact street address was not confirmed — fill it in.
-    slug: 'megumi',
-    name: 'MEGUMI',
-    area: 'Santacruz West',
-    pin: '400054',
-    coords: [19.0805, 72.8365],
-    door: '20:00',
-    close: '01:30',
-    floor: 'Ninth level',
-    capacity: '160',
-    sound: 'Japanese lounge · Deep house · Late-night DJ sets',
-    dress: 'Elevated smart. Dress sharp after nine.',
-    address: 'Santacruz West, Mumbai 400054',
-    maps: 'https://www.google.com/maps/search/?api=1&query=Megumi+Santacruz+Mumbai',
-    blurb:
-      'A robata grill and a sushi bar under a woven canopy, nine floors up. The quietest-looking door in Santacruz hides the loudest room past midnight — serious sound system, and a table map we know cold.',
-    best: 'Wednesday',
-    tags: ['Dinner to floor', 'Nikkei kitchen', 'Late-night DJs'],
-    image: '/media/venues/megumi.jpg',
-    images: ['/media/venues/megumi.jpg', '/media/venues/megumi-2.jpg', '/media/venues/megumi-3.jpg'],
   },
   {
     // Address corrected from listings and press (Free Press Journal, LBB):

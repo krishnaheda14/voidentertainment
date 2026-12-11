@@ -27,19 +27,7 @@
     {
       "day": "Wed",
       "long": "Wednesday",
-      "events": [
-        {
-          "venue": "baglami",
-          "title": "Ladies Night",
-          "sub": "Unlimited pours for women till midnight",
-          "artist": "DJ Rehan",
-          "door": "20:00",
-          "couple": "₹0",
-          "stag": "₹1,500",
-          "table": "From ₹25,000",
-          "status": "filling"
-        }
-      ]
+      "events": []
     },
     {
       "day": "Thu",
@@ -83,17 +71,6 @@
           "stag": "₹2,000",
           "table": "From ₹35,000",
           "status": "filling"
-        },
-        {
-          "venue": "baglami",
-          "title": "Bolly Drama",
-          "sub": "Two-hour dining slot, then the floor flips",
-          "artist": "DJ Rehan b2b Aftab",
-          "door": "19:00",
-          "couple": "₹0 before 21:30",
-          "stag": "₹2,000",
-          "table": "From ₹40,000",
-          "status": "filling"
         }
       ]
     },
@@ -111,17 +88,6 @@
           "stag": "₹3,000",
           "table": "From ₹60,000",
           "status": "filling"
-        },
-        {
-          "venue": "baglami",
-          "title": "Saturday Late",
-          "sub": "Third slot only — 23:00 entry",
-          "artist": "Open format",
-          "door": "23:00",
-          "couple": "Guestlist only",
-          "stag": "Guestlist only",
-          "table": "Sold out",
-          "status": "closed"
         }
       ]
     },
@@ -161,15 +127,6 @@
       "youtube": "",
       "video": "",
       "span": "tall"
-    },
-    {
-      "title": "Bolly Drama",
-      "venue": "Bağlami",
-      "meta": "Three slots, all flipped",
-      "poster": "/media/venues/baglami-3.jpg",
-      "youtube": "",
-      "video": "",
-      "span": "normal"
     },
     {
       "title": "Low Ceiling 007",

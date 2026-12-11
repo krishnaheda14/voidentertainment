@@ -10,6 +10,7 @@ function EventRow({ ev, day, index }) {
   const venue = venues.find((v) => v.slug === ev.venue)
   const [hover, setHover] = useState(false)
   const closed = ev.status === 'closed'
+  if (!venue) return null // event saved for a venue that has since been removed
 
   return (
     <motion.a

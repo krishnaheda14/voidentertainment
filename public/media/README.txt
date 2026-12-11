@@ -5,8 +5,8 @@ venues/   -> photos per venue. The lead photo is <slug>.jpg (this is the
              one the admin panel's upload replaces); extra slideshow photos
              are <slug>-2.jpg, <slug>-3.jpg ... and are listed in the
              venue's `images` array in src/data/site.js. Slugs:
-             mercii, belmarose, alta-stella, bar-bank, baglami, onrique,
-             bastian-beach, megumi, all-saints, linking-house
+             mercii, belmarose, alta-stella, bar-bank, onrique,
+             bastian-beach, all-saints, linking-house
              Recommended: 1600px wide, JPG, under 400 KB each.
 
 reels/    -> cover stills for the Instagram reels strip, named

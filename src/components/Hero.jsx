@@ -220,7 +220,7 @@ export function TonightRail() {
    crossfading one venue at a time. Heavily graded so the type always wins.
    Reports which venue is showing so the hero can caption it.
    ========================================================================== */
-const HERO_ORDER = ['alta-stella', 'bastian-beach', 'baglami', 'bar-bank', 'belmarose', 'onrique', 'megumi', 'mercii', 'all-saints']
+const HERO_ORDER = ['alta-stella', 'bastian-beach', 'bar-bank', 'belmarose', 'onrique', 'mercii', 'all-saints']
 
 function HeroBackdrop({ onVenue }) {
   const shots = useMemo(
