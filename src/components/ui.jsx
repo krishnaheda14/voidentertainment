@@ -4,6 +4,38 @@ import { ChevronDown } from 'lucide-react'
 import { cx } from '../lib/utils'
 
 /* -------------------------------------------------------------------------
+   useNear — true once the element has come within `margin` of the screen,
+   and stays true. Photos wait on this before they are even requested, so
+   the page never depends on the browser's own lazy-loading (older Safari
+   and in-app browsers ignore `loading="lazy"` and would pull every photo
+   on the site at once).
+   ------------------------------------------------------------------------- */
+export function useNear(margin = '400px') {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || near) return
+    if (!('IntersectionObserver' in window)) {
+      setNear(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: margin }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near, margin])
+  return [ref, near]
+}
+
+/* -------------------------------------------------------------------------
    Reveal — scroll-triggered entrance. Respects reduced motion by rendering
    the content immediately instead of hiding it.
    ------------------------------------------------------------------------- */
@@ -30,7 +62,7 @@ export function Reveal({ children, delay = 0, y = 26, className = '', once = tru
 export function SectionHead({ eyebrow, title, meta, children }) {
   return (
     <div className="mb-10 sm:mb-14">
-      <div className="rule mb-5" />
+      <div className="rule-neon mb-5" />
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           {eyebrow && (
@@ -40,7 +72,7 @@ export function SectionHead({ eyebrow, title, meta, children }) {
             </div>
           )}
           <Reveal>
-            <h2 className="metal text-[clamp(2.4rem,8.5vw,6.5rem)]">{title}</h2>
+            <h2 className="metal chroma text-[clamp(2.4rem,8.5vw,6.5rem)]">{title}</h2>
           </Reveal>
         </div>
         {meta && (
@@ -75,7 +107,7 @@ export function VoidButton({
     lg: 'px-8 py-5 text-xs',
   }
   const variants = {
-    solid: 'bg-flare text-void-000 hover:bg-flare-hot',
+    solid: 'beat-glow bg-flare text-void-000 hover:bg-flare-hot',
     ghost:
       'border border-silver/20 text-silver hover:text-void-000 hover:border-flare',
     dark: 'border border-flare/40 bg-void-100 text-flare hover:text-void-000',
@@ -128,6 +160,7 @@ function hashString(s = '') {
 
 export function SmartImage({ src, alt, caption = '', className = '', imgClass = '' }) {
   const [failed, setFailed] = useState(!src)
+  const [ref, near] = useNear()
   const h = hashString(caption || alt || src || 'void')
   const a = h % 360
   const b = (h >> 3) % 40
@@ -167,15 +200,17 @@ export function SmartImage({ src, alt, caption = '', className = '', imgClass = 
   }
 
   return (
-    <div className={cx('relative overflow-hidden bg-void-200', className)}>
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-        className={cx('h-full w-full object-cover', imgClass)}
-      />
+    <div ref={ref} className={cx('relative overflow-hidden bg-void-200', className)}>
+      {near && (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className={cx('h-full w-full object-cover', imgClass)}
+        />
+      )}
     </div>
   )
 }
@@ -282,16 +317,25 @@ export function Slideshow({
   onChange,
 }) {
   const reduce = useReducedMotion()
+  const [ref, near] = useNear(eager ? '0px' : '300px')
+  const live = eager || near
   const [bad, setBad] = useState(() => new Set())
   const [idx, setIdx] = useState(0)
   const good = images.filter((src) => src && !bad.has(src))
   const current = good.length ? idx % good.length : 0
+  // Only the photo on screen and the one after it are ever requested, so a
+  // nine-photo slideshow costs two downloads up front, not nine.
+  const seen = useRef(new Set())
+  if (good.length && live) {
+    seen.current.add(good[current])
+    seen.current.add(good[(current + 1) % good.length])
+  }
 
   useEffect(() => {
-    if (reduce || good.length < 2) return
+    if (reduce || !live || good.length < 2) return
     const id = setInterval(() => setIdx((i) => i + 1), interval)
     return () => clearInterval(id)
-  }, [reduce, good.length, interval])
+  }, [reduce, live, good.length, interval])
 
   useEffect(() => {
     if (onChange && good.length) onChange(good[current], current)
@@ -303,14 +347,14 @@ export function Slideshow({
   }
 
   return (
-    <div className={cx('relative overflow-hidden bg-void-200', className)}>
-      {good.map((src, i) => (
+    <div ref={ref} className={cx('relative overflow-hidden bg-void-200', className)}>
+      {good.map((src, i) => !seen.current.has(src) ? null : (
         <img
           key={src}
           src={src}
           alt={i === current ? alt : ''}
           aria-hidden={i === current ? undefined : true}
-          loading={eager && i === 0 ? 'eager' : 'lazy'}
+          loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           onError={() => setBad((prev) => new Set(prev).add(src))}
           className={cx(

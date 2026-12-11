@@ -17,7 +17,7 @@ function DataRow({ k, v }) {
 
 function VenueCard({ v, index }) {
   return (
-    <article className="panel group relative flex h-[82vh] max-h-[640px] w-[88vw] shrink-0 flex-col overflow-hidden sm:w-[70vw] lg:h-[74vh] lg:w-[min(80vw,980px)] lg:flex-row">
+    <article className="panel neon-hover group relative flex h-[82vh] max-h-[640px] w-[88vw] shrink-0 flex-col overflow-hidden sm:w-[70vw] lg:h-[74vh] lg:w-[min(80vw,980px)] lg:flex-row">
       {/* image side */}
       <div className="relative h-[38%] overflow-hidden lg:h-full lg:w-[46%]">
         <Slideshow

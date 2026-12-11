@@ -24,6 +24,13 @@
   --ly: 30%;
 
   --rail: 1px;
+
+  /* the neon set — used by the party layer (see components/Party.jsx) */
+  --neon-pink: #ff2bd6;
+  --neon-cyan: #19f0ff;
+  --neon-violet: #9b5cff;
+  --neon-lime: #b6ff3c;
+  --beat: 0.4839s; /* one beat at 124 BPM */
 }
 
 @layer base {
@@ -205,6 +212,222 @@
   animation-play-state: paused;
 }
 
+/* ==========================================================================
+   NEON
+   ========================================================================== */
+
+/* Section rule as a lit tube: colour runs along it */
+.rule-neon {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--neon-pink),
+    var(--flare),
+    var(--neon-cyan),
+    var(--neon-violet),
+    var(--neon-pink)
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.55), 0 0 28px rgba(25, 240, 255, 0.28);
+  animation: neon-run 6s linear infinite;
+}
+
+@keyframes neon-run {
+  to { background-position: -200% 0; }
+}
+
+/* Chromatic split on section titles — a static cyan/pink fringe */
+.chroma {
+  filter: drop-shadow(-2px 0 0 rgba(25, 240, 255, 0.6)) drop-shadow(2px 0 0 rgba(255, 43, 214, 0.6));
+}
+
+/* Bloom behind the hero wordmark */
+.neon-bloom {
+  background: linear-gradient(100deg, var(--neon-pink), var(--flare) 45%, var(--neon-cyan));
+  filter: blur(70px);
+  opacity: 0.35;
+  animation: bloom-beat calc(var(--beat) * 2) ease-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes bloom-beat {
+  0% { opacity: 0.6; transform: scale(1.04); }
+  100% { opacity: 0.28; transform: scale(1); }
+}
+
+/* Glitch: cyan and pink ghosts of each wordmark letter, snapping in for a
+   few frames every few seconds */
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-ch);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-text-fill-color: currentColor;
+}
+
+.glitch::before {
+  color: var(--neon-cyan);
+  animation: glitch-a 4.4s steps(1, end) infinite;
+}
+
+.glitch::after {
+  color: var(--neon-pink);
+  animation: glitch-b 4.4s steps(1, end) infinite;
+}
+
+@keyframes glitch-a {
+  0%, 100% { opacity: 0; }
+  44% { opacity: 0.9; transform: translate(-0.05em, 0.012em); clip-path: inset(8% 0 58% 0); }
+  45.5% { opacity: 0.9; transform: translate(0.04em, -0.01em); clip-path: inset(62% 0 6% 0); }
+  47% { opacity: 0; }
+  90% { opacity: 0.85; transform: translate(-0.03em, 0); clip-path: inset(34% 0 30% 0); }
+  91.5% { opacity: 0.85; transform: translate(0.06em, 0.01em); clip-path: inset(0 0 78% 0); }
+  93% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%, 100% { opacity: 0; }
+  44% { opacity: 0.9; transform: translate(0.05em, -0.012em); clip-path: inset(48% 0 18% 0); }
+  45.5% { opacity: 0.9; transform: translate(-0.04em, 0.01em); clip-path: inset(12% 0 60% 0); }
+  47% { opacity: 0; }
+  90% { opacity: 0.85; transform: translate(0.03em, 0); clip-path: inset(70% 0 4% 0); }
+  91.5% { opacity: 0.85; transform: translate(-0.06em, -0.01em); clip-path: inset(22% 0 50% 0); }
+  93% { opacity: 0; }
+}
+
+/* Neon sign — a white-hot tube with coloured glow, and a bad transformer */
+.neon-sign {
+  color: #fff;
+  text-shadow:
+    0 0 6px #fff,
+    0 0 14px var(--n),
+    0 0 34px var(--n),
+    0 0 70px var(--n),
+    0 0 130px var(--n);
+  animation: neon-flicker 6.5s linear infinite;
+}
+
+.neon-sign-late {
+  animation-delay: -2.7s;
+}
+
+@keyframes neon-flicker {
+  0%, 18%, 20%, 22%, 52%, 54%, 100% { opacity: 1; }
+  19%, 21% { opacity: 0.35; }
+  53% { opacity: 0.6; }
+}
+
+/* Solid buttons breathe with the beat */
+.beat-glow {
+  animation: beat-glow calc(var(--beat) * 2) ease-out infinite;
+}
+
+@keyframes beat-glow {
+  0% { box-shadow: 0 0 0 0 rgba(255, 90, 0, 0.75), 0 0 34px rgba(255, 43, 214, 0.55); }
+  100% { box-shadow: 0 0 0 16px rgba(255, 90, 0, 0), 0 0 12px rgba(255, 43, 214, 0); }
+}
+
+/* Ticker band between the photo walls */
+.neon-band {
+  background: linear-gradient(90deg, var(--neon-pink), var(--flare), #ffe23c, var(--neon-cyan), var(--neon-pink));
+  background-size: 200% 100%;
+  animation: neon-run 8s linear infinite;
+  box-shadow: 0 0 40px rgba(255, 43, 214, 0.45), 0 0 90px rgba(255, 90, 0, 0.3);
+}
+
+/* LED dance floor */
+.floor-stage {
+  perspective: 620px;
+  perspective-origin: 50% 0%;
+}
+
+.floor-grid {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: 0;
+  height: 190%;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 5px;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+}
+
+.floor-grid span {
+  background: var(--c);
+  box-shadow: 0 0 22px var(--c);
+  opacity: 0.08;
+  animation: tile-on 2s ease-in-out infinite;
+}
+
+@keyframes tile-on {
+  0%, 100% { opacity: 0.08; }
+  45%, 60% { opacity: 0.95; }
+}
+
+/* Sound button */
+.sound-btn i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.25);
+}
+
+.bars-on i {
+  animation: bar-bounce var(--beat) ease-in-out infinite alternate;
+}
+
+.bars-on i:nth-child(2) { animation-delay: -0.31s; }
+.bars-on i:nth-child(3) { animation-delay: -0.12s; }
+.bars-on i:nth-child(4) { animation-delay: -0.4s; }
+
+@keyframes bar-bounce {
+  from { transform: scaleY(0.2); }
+  to { transform: scaleY(1); }
+}
+
+.sound-btn-invite {
+  animation: beat-glow calc(var(--beat) * 2) ease-out infinite;
+}
+
+/* ==========================================================================
+   LITE MODE — set by the frame-rate governor (Party.jsx) on devices that
+   cannot hold 30 fps. Drops the heaviest layers, keeps the site intact.
+   ========================================================================== */
+.lite .fx-heavy,
+.lite .neon-bloom {
+  display: none !important;
+}
+
+.lite .grain::after {
+  animation: none;
+}
+
+.lite .floor-grid span {
+  box-shadow: none;
+}
+
+.lite .neon-sign {
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--n), 0 0 40px var(--n);
+}
+
+.lite .beat-glow,
+.lite .rule-neon,
+.lite .neon-band {
+  animation: none;
+}
+
 /* Outlined ghost type — huge, hollow, sits behind a section */
 .outline-text {
   color: transparent;
@@ -229,6 +452,7 @@
 }
 
 .neon-frame::after,
+.neon-hover::after,
 .reel-card::after {
   content: '';
   position: absolute;
@@ -239,10 +463,11 @@
   background: conic-gradient(
     from var(--neon-a),
     transparent 0deg,
-    var(--flare) 70deg,
-    #fff 100deg,
-    var(--flare-hot) 130deg,
-    transparent 200deg,
+    var(--neon-pink) 50deg,
+    #fff 85deg,
+    var(--flare) 120deg,
+    var(--neon-cyan) 170deg,
+    transparent 230deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -251,11 +476,13 @@
   animation: neon-spin 5s linear infinite;
 }
 
+.neon-hover::after,
 .reel-card::after {
   opacity: 0;
   transition: opacity 400ms ease;
 }
 
+.neon-hover:hover::after,
 .reel-card:hover::after,
 .reel-card:focus-visible::after {
   opacity: 1;

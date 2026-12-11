@@ -13,6 +13,7 @@ import {
 } from '../lib/utils'
 import { useOverridableWeek } from '../lib/admin'
 import { Slideshow, VoidButton, StatusDot } from './ui'
+import { Equalizer, Lasers } from './Party'
 
 /* ==========================================================================
    EMBERS — ambient canvas. Cheap, capped, and it stops dead on reduced motion.
@@ -226,7 +227,11 @@ function HeroBackdrop({ onVenue }) {
     () =>
       HERO_ORDER.map((slug) => venues.find((v) => v.slug === slug))
         .filter(Boolean)
-        .map((v) => ({ src: v.image, venue: v })),
+        // phones get the 720px copies — the backdrop sits under a heavy grade anyway
+        .map((v) => ({
+          src: window.innerWidth < 768 ? v.image.replace('/media/venues/', '/media/venues/sm/') : v.image,
+          venue: v,
+        })),
     []
   )
   const images = useMemo(() => shots.map((s) => s.src), [shots])
@@ -273,26 +278,8 @@ export default function Hero({ ready }) {
         <HeroBackdrop onVenue={setShowing} />
         <Embers />
 
-        {/* club light beams — sweeping spotlights, desktop only */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
-          <div
-            className="absolute -top-[20%] left-0 h-[140%] w-24 animate-beam-a opacity-0"
-            style={{
-              background:
-                'linear-gradient(180deg, transparent, rgba(255,90,0,.13) 30%, rgba(255,178,122,.19) 50%, rgba(255,90,0,.13) 70%, transparent)',
-              filter: 'blur(18px)',
-            }}
-          />
-          <div
-            className="absolute -top-[20%] left-0 h-[140%] w-16 animate-beam-b opacity-0"
-            style={{
-              background:
-                'linear-gradient(180deg, transparent, rgba(244,246,248,.09) 35%, rgba(244,246,248,.15) 50%, rgba(244,246,248,.09) 65%, transparent)',
-              filter: 'blur(14px)',
-              animationDelay: '7s',
-            }}
-          />
-        </div>
+        {/* the lighting rig: lasers, mirror ball, drifting light spots */}
+        <Lasers />
 
         {/* door frame — the two uprights from the preloader, kept as structure */}
         <div className="pointer-events-none absolute inset-y-0 left-6 hidden w-px bg-gradient-to-b from-transparent via-silver/20 to-transparent lg:block" />
@@ -326,7 +313,12 @@ export default function Hero({ ready }) {
 
             {/* wordmark, with the mark riding parallel to it on the empty right side */}
             <div className="flex items-center justify-between gap-8">
-              <div className="min-w-0">
+              <div className="relative min-w-0">
+                {/* neon bloom behind the wordmark — cycles colour, kicks on the beat */}
+                <div
+                  aria-hidden
+                  className="neon-bloom pointer-events-none absolute -inset-x-8 inset-y-[12%] -z-10"
+                />
                 <h1 className="flex flex-wrap items-baseline leading-[0.8]">
                   <span className="sr-only">Void Entertainment — nightlife access in Mumbai</span>
                   <span aria-hidden className="flex">
@@ -340,7 +332,8 @@ export default function Hero({ ready }) {
                           duration: 0.9,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="metal-flare inline-block font-display text-[clamp(5rem,25vw,20rem)] tracking-tightest"
+                        data-ch={ch}
+                        className="glitch metal-flare inline-block font-display text-[clamp(5rem,25vw,20rem)] tracking-tightest"
                       >
                         {ch}
                       </motion.span>
@@ -402,6 +395,9 @@ export default function Hero({ ready }) {
             </motion.div>
           </div>
         </motion.div>
+
+        {/* spectrum along the hero's bottom edge */}
+        <Equalizer className="absolute inset-x-0 bottom-0 z-[5] opacity-60" height={72} />
 
         {/* which room is on screen behind the wordmark */}
         {showing && (

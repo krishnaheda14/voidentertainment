@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Instagram, Play, X } from 'lucide-react'
 import { brand, reels, venues } from '../data/site'
 import { cx } from '../lib/utils'
-import { SectionHead, VoidButton } from './ui'
+import { music } from '../lib/music'
+import { SectionHead, VoidButton, useNear } from './ui'
 
 /* ==========================================================================
    REEL PLAYER — Instagram's own embed, in a phone-shaped frame. The video
@@ -16,7 +18,9 @@ function ReelPlayer({ reel, onClose }) {
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     window.__lenis?.stop()
+    const wasPlaying = music.pauseFor() // the reel has its own sound
     return () => {
+      if (wasPlaying) music.resume()
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       window.__lenis?.start()
@@ -31,7 +35,7 @@ function ReelPlayer({ reel, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[95] grid place-items-center bg-void-000/95 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] grid place-items-center bg-void-000/95 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <motion.div
@@ -42,7 +46,7 @@ function ReelPlayer({ reel, onClose }) {
         className="relative flex max-h-full w-[min(400px,94vw)] flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="neon-frame relative h-[min(78vh,720px)] w-full overflow-hidden bg-void-100">
+        <div className="neon-frame relative h-[min(76svh,720px)] w-full overflow-hidden bg-void-100">
           <iframe
             className="h-full w-full bg-white"
             src={`https://www.instagram.com/reel/${reel.code}/embed/`}
@@ -73,7 +77,7 @@ function ReelPlayer({ reel, onClose }) {
   )
 }
 
-function ReelCard({ reel, index, onOpen, hidden }) {
+function ReelCard({ reel, index, onOpen, hidden, load }) {
   const [failed, setFailed] = useState(false)
   return (
     <button
@@ -88,7 +92,7 @@ function ReelCard({ reel, index, onOpen, hidden }) {
         index % 2 ? 'sm:translate-y-6 sm:rotate-[1.6deg]' : 'sm:-rotate-[1.6deg]'
       )}
     >
-      {!failed ? (
+      {!failed && load ? (
         <img
           src={reel.poster}
           alt=""
@@ -97,7 +101,7 @@ function ReelCard({ reel, index, onOpen, hidden }) {
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
         />
-      ) : (
+      ) : !failed ? null : (
         <span className="absolute inset-0 bg-[radial-gradient(120%_90%_at_30%_10%,rgba(255,90,0,.45),transparent_60%),linear-gradient(160deg,#141419,#050506)]" />
       )}
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void-000 via-void-000/10 to-void-000/30" />
@@ -131,6 +135,7 @@ function ReelCard({ reel, index, onOpen, hidden }) {
 export default function Reels() {
   const [open, setOpen] = useState(null)
   const reduce = useReducedMotion()
+  const [nearRef, near] = useNear()
   const trackRef = useRef(null)
   const paused = useRef(false)
 
@@ -166,10 +171,11 @@ export default function Reels() {
   const loop = reduce ? reels : [...reels, ...reels]
 
   return (
-    <section id="reels" className="relative scroll-mt-20 overflow-hidden py-20 sm:py-28">
+    <section ref={nearRef} id="reels" className="relative scroll-mt-20 overflow-hidden py-20 sm:py-28">
       {/* oversized ghost word behind the strip */}
       <div
         aria-hidden
+        data-warp
         className="outline-text pointer-events-none absolute inset-x-0 top-10 select-none whitespace-nowrap text-center font-display text-[26vw] uppercase leading-none"
       >
         On the floor
@@ -199,6 +205,7 @@ export default function Reels() {
             reel={r}
             index={i % reels.length}
             onOpen={setOpen}
+            load={near}
             hidden={i >= reels.length}
           />
         ))}
@@ -214,9 +221,13 @@ export default function Reels() {
         </VoidButton>
       </div>
 
-      <AnimatePresence>
-        {open && <ReelPlayer reel={open} onClose={() => setOpen(null)} />}
-      </AnimatePresence>
+      {/* portalled to <body>: inside <main> (z-10) the nav and floating buttons would sit on top of it */}
+      {createPortal(
+        <AnimatePresence>
+          {open && <ReelPlayer reel={open} onClose={() => setOpen(null)} />}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   )
 }
@@ -226,10 +237,10 @@ export default function Reels() {
    with a giant line of type between them. Pure atmosphere; the cards jump
    to the venues section.
    ========================================================================== */
-function PhotoBand({ shots, direction }) {
+function PhotoBand({ shots, direction, load }) {
   const row = [...shots, ...shots]
   return (
-    <div className="hover-pause overflow-hidden">
+    <div className="hover-pause overflow-hidden" data-warp>
       <div className={cx('marquee-track gap-3', direction === 'l' ? 'animate-wall-l' : 'animate-wall-r')}>
         {row.map((s, i) => (
           <a
@@ -239,14 +250,14 @@ function PhotoBand({ shots, direction }) {
             aria-hidden
             className="group relative block h-[30vw] max-h-[260px] min-h-[150px] w-[44vw] max-w-[390px] shrink-0 overflow-hidden"
           >
-            <img
+            {load && <img
               src={s.src}
               alt=""
               loading="lazy"
               decoding="async"
               onError={(e) => (e.currentTarget.parentElement.style.display = 'none')}
               className="h-full w-full object-cover saturate-[1.15] transition-transform duration-[1.2s] ease-out group-hover:scale-110"
-            />
+            />}
             <span className="absolute inset-0 bg-gradient-to-t from-void-000/85 via-transparent to-transparent" />
             <span className="absolute bottom-3 left-3 font-display text-base uppercase tracking-wide text-silver-hi sm:text-xl">
               {s.name}
@@ -260,18 +271,24 @@ function PhotoBand({ shots, direction }) {
 }
 
 export function VibeWall() {
+  // the wall tiles are small, so they use the 720px copies in /media/venues/sm/
   const shots = venues.flatMap((v) =>
-    (v.images || [v.image]).map((src) => ({ src, name: v.name, area: v.area }))
+    (v.images || [v.image]).map((src) => ({
+      src: src.replace('/media/venues/', '/media/venues/sm/'),
+      name: v.name,
+      area: v.area,
+    }))
   )
   // interleave so neighbouring tiles are different venues
   const a = shots.filter((_, i) => i % 2 === 0)
   const b = shots.filter((_, i) => i % 2 === 1).reverse()
+  const [ref, near] = useNear()
   const words = ['Guestlist', 'Tables', 'Sundowners', 'Afters', 'Birthdays', 'Say Void at the door']
 
   return (
-    <section aria-label="Venue photo wall" className="relative space-y-3 py-10">
-      <PhotoBand shots={a} direction="l" />
-      <div className="overflow-hidden border-y border-flare/30 bg-flare py-2 sm:py-3" aria-hidden>
+    <section ref={ref} aria-label="Venue photo wall" className="relative space-y-3 py-10">
+      <PhotoBand shots={a} direction="l" load={near} />
+      <div className="neon-band overflow-hidden py-2 sm:py-3" aria-hidden>
         <div className="marquee-track animate-marquee-l">
           {[...words, ...words, ...words, ...words].map((w, i) => (
             <span key={i} className="flex shrink-0 items-center font-display text-[clamp(1.5rem,4.5vw,3.2rem)] uppercase leading-none text-void-000">
@@ -281,7 +298,7 @@ export function VibeWall() {
           ))}
         </div>
       </div>
-      <PhotoBand shots={b} direction="r" />
+      <PhotoBand shots={b} direction="r" load={near} />
     </section>
   )
 }

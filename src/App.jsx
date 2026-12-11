@@ -7,6 +7,7 @@ import Schedule from './components/Schedule'
 import Venues from './components/Venues'
 import PastNights from './components/PastNights'
 import Reels, { VibeWall } from './components/Reels'
+import { DanceFloor, MusicToggle, PartyFX, usePerfGovernor, useScrollWarp } from './components/Party'
 import { Ticker, Ledger, Process } from './components/Strip'
 import { Book, Footer } from './components/Book'
 import { Accordion } from './components/ui'
@@ -15,6 +16,8 @@ import { useSmoothScroll } from './lib/utils'
 export default function App() {
   const [loading, setLoading] = useState(true)
   useSmoothScroll()
+  useScrollWarp()
+  usePerfGovernor(!loading)
 
   const done = useCallback(() => setLoading(false), [])
 
@@ -51,6 +54,7 @@ export default function App() {
       </AnimatePresence>
 
       <Sparkles />
+      <PartyFX ready={!loading} />
       <Cursor />
       <Nav />
 
@@ -61,6 +65,7 @@ export default function App() {
         <VibeWall />
         <PastNights />
         <Schedule />
+        <DanceFloor />
         <Book />
 
         <div className="shell pb-20 sm:pb-28">
@@ -79,6 +84,7 @@ export default function App() {
 
       <Footer />
       <WhatsAppFab />
+      <MusicToggle ready={!loading} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Play, X, Instagram } from 'lucide-react'
 import { brand } from '../data/site'
@@ -37,7 +38,7 @@ function Lightbox({ item, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[95] grid place-items-center bg-void-000/95 p-4 backdrop-blur-md sm:p-8"
+      className="fixed inset-0 z-[100] grid place-items-center bg-void-000/95 p-4 backdrop-blur-md sm:p-8"
       onClick={onClose}
     >
       <motion.div
@@ -115,7 +116,7 @@ export default function PastNights() {
               <Reveal
                 key={item.title}
                 delay={i * 0.05}
-                className={cx(SPAN[item.span] || SPAN.normal, 'min-h-[220px]')}
+                className={cx(SPAN[item.span] || SPAN.normal, 'min-h-[220px] w-full min-w-0')}
               >
                 <button
                   onClick={() => setOpen(item)}
@@ -169,9 +170,13 @@ export default function PastNights() {
         </Reveal>
       </div>
 
-      <AnimatePresence>
-        {open && <Lightbox item={open} onClose={() => setOpen(null)} />}
-      </AnimatePresence>
+      {/* portalled to <body>: inside <main> (z-10) the nav and floating buttons would sit on top of it */}
+      {createPortal(
+        <AnimatePresence>
+          {open && <Lightbox item={open} onClose={() => setOpen(null)} />}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   )
 }
